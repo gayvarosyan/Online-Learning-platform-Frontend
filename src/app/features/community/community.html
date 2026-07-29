@@ -1,0 +1,51 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'community.title' | translate }}</h1>
+    <p>{{ 'community.subtitle' | translate }}</p>
+  </header>
+
+  <form class="filters" (ngSubmit)="applyFilters()">
+    <input name="search" [(ngModel)]="search" [placeholder]="'community.searchPlaceholder' | translate" />
+    <button type="submit">{{ 'common.search' | translate }}</button>
+  </form>
+
+  @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+  @if (loading()) {
+    <div class="community-grid">
+      @for (i of skeletonRows(); track i) {
+        <div class="community-card skeleton-card">
+          <div class="skeleton-line short"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      }
+    </div>
+  } @else if (members().length === 0) {
+    <app-empty-state icon="community" [message]="'community.emptyMessage' | translate" />
+  } @else {
+    <p class="muted result-count">{{ 'community.resultCount' | translate:{ count: totalElements() } }}</p>
+    <div class="community-grid">
+      @for (member of members(); track member.id) {
+        <article class="community-card">
+          <app-avatar [url]="member.profilePictureUrl" [initials]="initialsFor(member)" size="lg" />
+          <h3>{{ member.fullName }}</h3>
+          <p class="muted community-username">&#64;{{ member.username }}</p>
+          <span class="badge">{{ member.role | roleLabel }}</span>
+          <p class="community-bio">{{ member.bio || ('community.noBio' | translate) }}</p>
+          @if (!isSelf(member)) {
+            <a class="ghost btn-link community-message-btn" [routerLink]="['/chat']" [queryParams]="{ with: member.id }">{{ 'community.messageBtn' | translate }}</a>
+          }
+        </article>
+      }
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="pager">
+        <button class="ghost" (click)="prev()" [disabled]="page() === 0">{{ 'common.previous' | translate }}</button>
+        <span class="muted">{{ 'common.page' | translate:{ page: page() + 1, total: totalPages() } }}</span>
+        <button class="ghost" (click)="next()" [disabled]="page() + 1 >= totalPages()">{{ 'common.next' | translate }}</button>
+      </div>
+    }
+  }
+</section>

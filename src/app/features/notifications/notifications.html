@@ -1,0 +1,44 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'adminNotifications.title' | translate }}</h1>
+    @if (viewingAll()) {
+      <p>{{ 'adminNotifications.allSubtitle' | translate }}</p>
+    } @else {
+      <p>{{ 'adminNotifications.mySubtitle' | translate }}</p>
+    }
+  </header>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>{{ 'adminNotifications.eventLogTitle' | translate }}</h2>
+      <button class="ghost" (click)="load()" [disabled]="loading()">{{ 'common.refresh' | translate }}</button>
+    </div>
+
+    @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+    @if (loading()) {
+      <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    } @else if (notifications().length === 0) {
+      <app-empty-state icon="bell" [message]="'adminNotifications.emptyMessage' | translate" />
+    } @else {
+      <div class="table-scroll">
+      <table class="table">
+        <thead>
+          <tr><th>{{ 'common.id' | translate }}</th><th>{{ 'adminNotifications.typeCol' | translate }}</th><th>{{ 'adminNotifications.recipientCol' | translate }}</th><th>{{ 'adminNotifications.messageCol' | translate }}</th><th>{{ 'common.created' | translate }}</th></tr>
+        </thead>
+        <tbody>
+          @for (n of notifications(); track n.id) {
+            <tr>
+              <td>{{ n.id }}</td>
+              <td><span [class]="badgeClass(n.type)">{{ n.type }}</span></td>
+              <td>{{ n.recipient }}</td>
+              <td>{{ n.message }}</td>
+              <td>{{ n.createdAt | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      </div>
+    }
+  </div>
+</section>

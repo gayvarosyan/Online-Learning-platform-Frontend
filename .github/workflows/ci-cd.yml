@@ -1,0 +1,88 @@
+name: Frontend CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  test:
+    name: Build & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: npx ng test --watch=false --browsers=ChromeHeadless
+
+  build-and-push:
+    name: Build & push image
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute image name
+        id: image
+        run: echo "name=${REGISTRY}/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:latest
+            ${{ steps.image.outputs.name }}:${{ github.sha }}
+
+  deploy:
+    name: Deploy (self-hosted)
+    needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted]
+    steps:
+      - name: Compute image name
+        id: image
+        shell: bash
+        run: echo "name=${REGISTRY}/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # This deploy job only restarts the `web` service in the sibling
+      # microservice repo's docker-compose stack. It assumes both repos are
+      # checked out side by side on this runner's machine. Set the
+      # MICROSERVICE_DIR repository variable (Settings > Secrets and
+      # variables > Actions > Variables) if that repo lives somewhere else.
+      - name: Pull and restart web service
+        shell: bash
+        env:
+          FRONTEND_IMAGE: ${{ steps.image.outputs.name }}
+          COMPOSE_DIR: ${{ vars.MICROSERVICE_DIR || 'C:/Users/muraz/Documents/microservice' }}
+        run: |
+          cd "$COMPOSE_DIR"
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml pull web
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d web
+          docker image prune -f

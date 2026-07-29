@@ -1,0 +1,159 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'classGroups.title' | translate }}</h1>
+    <p>{{ 'classGroups.subtitle' | translate }}</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>{{ 'classGroups.createTitle' | translate }}</h2>
+      <form (ngSubmit)="create()" #f="ngForm" class="form">
+        <label>
+          {{ 'classGroups.courseLabel' | translate }}
+          <select name="courseId" [(ngModel)]="selectedCourseId" required>
+            <option [ngValue]="null" disabled>{{ 'classGroups.coursePlaceholder' | translate }}</option>
+            @for (course of courses(); track course.id) {
+              <option [ngValue]="course.id">{{ course.code }} — {{ course.title }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          {{ 'classGroups.nameLabel' | translate }}
+          <input name="name" [(ngModel)]="form.name" required maxlength="150" />
+        </label>
+        <label>
+          {{ 'classGroups.descriptionLabel' | translate }}
+          <textarea name="description" [(ngModel)]="form.description" rows="3"></textarea>
+        </label>
+
+        <label>{{ 'classGroups.instructorLabel' | translate }}</label>
+        @if (selectedInstructor(); as instructor) {
+          <ul class="invite-results">
+            <li class="invite-result-row">
+              <app-avatar [url]="instructor.profilePictureUrl" [initials]="initialsFor(instructor)" />
+              <span class="invite-result-name">{{ instructor.fullName }}</span>
+            </li>
+          </ul>
+        }
+        <div class="combobox">
+          <input
+            name="instructorSearch"
+            [(ngModel)]="instructorSearch"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="openInstructorDropdown()"
+            (input)="searchInstructors()"
+            (blur)="closeInstructorDropdown()"
+            (keydown.escape)="closeInstructorDropdown()"
+            autocomplete="off"
+            [placeholder]="'classGroups.instructorPlaceholder' | translate" />
+          @if (instructorDropdownOpen()) {
+            <ul class="combobox-dropdown" (mousedown)="$event.preventDefault()">
+              @if (searchingInstructors()) {
+                <li class="combobox-empty">{{ 'common.loading' | translate }}</li>
+              } @else if (instructorResults().length === 0) {
+                <li class="combobox-empty">{{ 'classGroups.noResults' | translate }}</li>
+              } @else {
+                @for (user of instructorResults(); track user.id) {
+                  <li class="combobox-option" (click)="selectInstructor(user)">
+                    <app-avatar [url]="user.profilePictureUrl" [initials]="initialsFor(user)" />
+                    <span class="invite-result-name">{{ user.fullName }}</span>
+                    <span class="combobox-option-meta">&#64;{{ user.username }}</span>
+                  </li>
+                }
+              }
+            </ul>
+          }
+        </div>
+
+        <label>{{ 'classGroups.studentsLabel' | translate }}</label>
+        @if (pendingStudents().length > 0) {
+          <ul class="invite-results">
+            @for (user of pendingStudents(); track user.id) {
+              <li class="invite-result-row">
+                <app-avatar [url]="user.profilePictureUrl" [initials]="initialsFor(user)" />
+                <span class="invite-result-name">{{ user.fullName }}</span>
+                <button type="button" class="ghost" (click)="removePendingStudent(user)">{{ 'common.delete' | translate }}</button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">{{ 'classGroups.pendingStudentsEmpty' | translate }}</p>
+        }
+        <div class="combobox">
+          <input
+            name="studentSearch"
+            [(ngModel)]="studentSearch"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="openStudentDropdown()"
+            (input)="searchStudents()"
+            (blur)="closeStudentDropdown()"
+            (keydown.escape)="closeStudentDropdown()"
+            autocomplete="off"
+            [placeholder]="'classGroups.studentSearchPlaceholder' | translate" />
+          @if (studentDropdownOpen()) {
+            <ul class="combobox-dropdown" (mousedown)="$event.preventDefault()">
+              @if (searchingStudents()) {
+                <li class="combobox-empty">{{ 'common.loading' | translate }}</li>
+              } @else if (studentResults().length === 0) {
+                <li class="combobox-empty">{{ 'classGroups.noResults' | translate }}</li>
+              } @else {
+                @for (user of studentResults(); track user.id) {
+                  <li class="combobox-option" (click)="addPendingStudent(user)">
+                    <app-avatar [url]="user.profilePictureUrl" [initials]="initialsFor(user)" />
+                    <span class="invite-result-name">{{ user.fullName }}</span>
+                    <span class="combobox-option-meta">&#64;{{ user.username }}</span>
+                  </li>
+                }
+              }
+            </ul>
+          }
+        </div>
+
+        <button type="submit" [disabled]="f.invalid || selectedCourseId == null || !selectedInstructor() || pendingStudents().length === 0 || saving()">
+          {{ saving() ? ('common.saving' | translate) : ('classGroups.createBtn' | translate) }}
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>{{ (isAdmin() ? 'classGroups.listTitleAll' : 'classGroups.listTitle') | translate }}</h2>
+        <button class="ghost" (click)="load()" [disabled]="loading()">{{ 'common.refresh' | translate }}</button>
+      </div>
+
+      @if (loading()) {
+        <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+      } @else if (groups().length === 0) {
+        <app-empty-state icon="community" [message]="'classGroups.emptyMessage' | translate" />
+      } @else {
+        <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{{ 'classGroups.nameCol' | translate }}</th>
+              <th>{{ 'classGroups.courseCol' | translate }}</th>
+              <th>{{ 'classGroups.instructorCol' | translate }}</th>
+              <th>{{ 'classGroups.studentsCol' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (group of groups(); track group.id) {
+              <tr>
+                <td>{{ group.name }}</td>
+                <td>{{ group.courseTitle }}</td>
+                <td>{{ instructorNameFor(group) }}</td>
+                <td>{{ studentNamesFor(group) }}</td>
+                <td class="row-actions">
+                  <a class="btn-link" [routerLink]="['/class-groups', group.id]">{{ 'classGroups.manageBtn' | translate }}</a>
+                  <button type="button" class="ghost" [disabled]="deletingId() === group.id" (click)="deleteGroup(group)">{{ 'common.delete' | translate }}</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>

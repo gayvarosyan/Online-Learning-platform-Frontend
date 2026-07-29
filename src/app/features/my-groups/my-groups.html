@@ -1,0 +1,60 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'myGroups.title' | translate }}</h1>
+    <p>{{ 'myGroups.subtitle' | translate }}</p>
+  </header>
+
+  @if (loading()) {
+    <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
+  } @else {
+    @if (invites().length > 0) {
+      <div class="card">
+        <h2>{{ 'myGroups.invitesTitle' | translate }}</h2>
+        @for (group of invites(); track group.classGroupId) {
+          <div class="invite-banner">
+            <div>
+              <strong>{{ group.name }}</strong>
+              <p class="muted">{{ group.courseTitle }}</p>
+            </div>
+            <div class="invite-banner-actions">
+              <button type="button" [disabled]="respondingId() === group.classGroupId" (click)="respond(group, true)">
+                {{ 'myGroups.acceptBtn' | translate }}
+              </button>
+              <button type="button" class="ghost" [disabled]="respondingId() === group.classGroupId" (click)="respond(group, false)">
+                {{ 'myGroups.declineBtn' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="card">
+      <h2>{{ 'myGroups.activeTitle' | translate }}</h2>
+      @if (active().length === 0) {
+        <app-empty-state icon="community" [message]="'myGroups.emptyMessage' | translate" />
+      } @else {
+        <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{{ 'classGroups.nameCol' | translate }}</th>
+              <th>{{ 'classGroups.courseCol' | translate }}</th>
+              <th>{{ 'myGroups.joinedCol' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (group of active(); track group.classGroupId) {
+              <tr>
+                <td>{{ group.name }}</td>
+                <td><a class="btn-link" [routerLink]="['/course', group.courseId]">{{ group.courseTitle }}</a></td>
+                <td>{{ group.respondedAt | date:'short' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        </div>
+      }
+    </div>
+  }
+</section>

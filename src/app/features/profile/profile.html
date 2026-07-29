@@ -1,0 +1,69 @@
+<section class="page">
+  @if (user(); as profile) {
+    <div class="profile-hero">
+      <div class="profile-avatar-wrap">
+        <app-avatar [url]="profile.profilePictureUrl" [initials]="initials()" size="xl" />
+        <button type="button" class="avatar-edit-btn" (click)="triggerFileSelect()" [disabled]="pictureUploading()"
+                [attr.aria-label]="'profile.changePhotoAria' | translate">
+          <app-icon name="camera" />
+        </button>
+        <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onFileSelected($event)" />
+      </div>
+      <div class="profile-hero-text">
+        <h1>{{ profile.fullName }}</h1>
+        <p class="muted">&#64;{{ profile.username }}</p>
+        <span class="badge">{{ profile.role | roleLabel }}</span>
+        <div class="profile-picture-actions">
+          <button type="button" class="ghost" (click)="triggerFileSelect()" [disabled]="pictureUploading()">
+            {{ pictureUploading() ? ('common.uploading' | translate) : ('profile.changePhoto' | translate) }}
+          </button>
+          @if (profile.profilePictureUrl) {
+            <button type="button" class="ghost" (click)="removePicture()" [disabled]="pictureUploading()">{{ 'profile.removePhoto' | translate }}</button>
+          }
+        </div>
+        @if (pictureError()) { <p class="alert error">{{ pictureError() }}</p> }
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="card">
+        <h2>{{ 'profile.accountDetails' | translate }}</h2>
+        <dl class="detail-list">
+          <div><dt>{{ 'common.fullName' | translate }}</dt><dd>{{ profile.fullName }}</dd></div>
+          <div><dt>{{ 'common.username' | translate }}</dt><dd>{{ profile.username }}</dd></div>
+          <div><dt>{{ 'common.email' | translate }}</dt><dd>{{ profile.email }}</dd></div>
+          <div><dt>{{ 'common.role' | translate }}</dt><dd><span class="badge">{{ profile.role | roleLabel }}</span></dd></div>
+          <div><dt>{{ 'profile.memberSince' | translate }}</dt><dd>{{ profile.createdAt | date:'mediumDate' }}</dd></div>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>{{ 'profile.bioTitle' | translate }}</h2>
+        <p class="muted">{{ 'profile.bioSubtitle' | translate }}</p>
+        <textarea class="bio-textarea" rows="4" [(ngModel)]="bioDraft" [maxlength]="maxBioLength"
+                  [placeholder]="'profile.bioPlaceholder' | translate"></textarea>
+        <div class="bio-actions">
+          <span class="muted bio-count">{{ bioDraft.length }}/{{ maxBioLength }}</span>
+          <button type="button" (click)="saveBio()" [disabled]="bioSaving()">
+            {{ bioSaving() ? ('common.saving' | translate) : ('profile.saveBio' | translate) }}
+          </button>
+        </div>
+        @if (bioError()) { <p class="alert error">{{ bioError() }}</p> }
+      </div>
+
+      <div class="card">
+        <h2>{{ 'profile.activityTitle' | translate }}</h2>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <span class="profile-stat-value">{{ enrollmentCount() ?? '—' }}</span>
+            <span class="profile-stat-label">{{ 'profile.coursesEnrolled' | translate }}</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-value">{{ paymentCount() ?? '—' }}</span>
+            <span class="profile-stat-label">{{ 'profile.paymentsMade' | translate }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

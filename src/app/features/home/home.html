@@ -1,0 +1,59 @@
+<div class="home">
+  <div class="home-topbar">
+    <div class="home-brand">
+      <app-logo />
+      <span>{{ 'nav.brand' | translate }}</span>
+    </div>
+    <div class="home-topbar-actions">
+      <a routerLink="/login" class="btn-link">{{ 'common.signIn' | translate }}</a>
+      <a routerLink="/register" class="btn-link home-cta-btn">{{ 'home.hero.getStarted' | translate }}</a>
+    </div>
+  </div>
+
+  <section class="home-hero">
+    <div class="home-blob home-blob-a"></div>
+    <div class="home-blob home-blob-b"></div>
+
+    <app-logo size="xl" class="animate-fade-up" />
+    <span class="home-eyebrow animate-fade-up" style="animation-delay: 0.05s">{{ 'home.hero.eyebrow' | translate }}</span>
+    <h1 class="animate-fade-up" style="animation-delay: 0.12s">{{ 'home.hero.title' | translate }}</h1>
+    <p class="home-subtitle animate-fade-up" style="animation-delay: 0.22s">{{ 'home.hero.subtitle' | translate }}</p>
+
+    <div class="home-hero-actions animate-fade-up" style="animation-delay: 0.32s">
+      <a routerLink="/register" class="home-cta-btn">{{ 'home.hero.getStarted' | translate }}</a>
+      <a routerLink="/login" class="btn-link">{{ 'home.hero.signIn' | translate }}</a>
+    </div>
+  </section>
+
+  <section class="home-features">
+    @for (feature of features; track feature.icon; let i = $index) {
+      <article class="home-feature-card animate-fade-up" [style.animation-delay.s]="0.1 * i">
+        <span class="home-feature-icon"><app-icon [name]="feature.icon" /></span>
+        <h3>{{ feature.titleKey | translate }}</h3>
+        <p>{{ feature.descKey | translate }}</p>
+      </article>
+    }
+  </section>
+
+  <section class="home-how">
+    <span class="home-eyebrow">{{ 'home.howItWorks.eyebrow' | translate }}</span>
+    <h2>{{ 'home.howItWorks.title' | translate }}</h2>
+
+    <div class="home-how-steps">
+      @for (step of steps; track step.titleKey; let i = $index) {
+        <div class="home-how-step">
+          <span class="home-how-step-num">{{ i + 1 }}</span>
+          <span class="home-how-step-icon"><app-icon [name]="step.icon" /></span>
+          <h3>{{ step.titleKey | translate }}</h3>
+          <p>{{ step.descKey | translate }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="home-cta-band">
+    <h2>{{ 'home.closing.title' | translate }}</h2>
+    <p>{{ 'home.closing.subtitle' | translate }}</p>
+    <a routerLink="/register" class="home-cta-btn">{{ 'home.closing.cta' | translate }}</a>
+  </section>
+</div>

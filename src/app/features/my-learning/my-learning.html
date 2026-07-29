@@ -1,0 +1,76 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'myLearning.title' | translate }}</h1>
+    @if (user(); as me) {
+      <p>{{ 'myLearning.signedInAs' | translate }} <strong>{{ me.fullName }}</strong> ({{ me.username }}) · <span class="badge">{{ me.role | roleLabel }}</span></p>
+    }
+  </header>
+
+  @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+  @if (streak(); as s) {
+    <div class="streak-banner">
+      <div class="streak-icon"><app-icon name="flame" /></div>
+      <div>
+        <span class="streak-value">{{ s.currentStreak }}</span>
+        <span class="streak-label">{{ s.currentStreak === 1 ? ('myLearning.streakDaySingular' | translate) : ('myLearning.streakDayPlural' | translate) }} {{ 'myLearning.streakSuffix' | translate }}</span>
+      </div>
+      <div class="streak-meta">
+        <span>{{ 'myLearning.longestLabel' | translate:{ count: s.longestStreak, unit: (s.longestStreak === 1 ? ('myLearning.streakDaySingular' | translate) : ('myLearning.streakDayPlural' | translate)) } }}</span>
+        <span>{{ 'myLearning.totalActiveDays' | translate:{ count: s.totalActiveDays } }}</span>
+      </div>
+    </div>
+  }
+
+  <div class="grid">
+    <div class="card">
+      <h2>{{ 'myLearning.myCourses' | translate }}</h2>
+      @if (enrollments().length === 0) {
+        <app-empty-state icon="learning" [message]="'myLearning.emptyCourses' | translate" />
+      } @else {
+        <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr><th>{{ 'myLearning.courseCol' | translate }}</th><th>{{ 'myLearning.enrolledCol' | translate }}</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (enrollment of enrollments(); track enrollment.id) {
+              <tr>
+                <td>{{ enrollment.courseTitle }}</td>
+                <td>{{ enrollment.enrolledAt | date:'short' }}</td>
+                <td><a class="ghost btn-link" [routerLink]="['/course', enrollment.courseId]">{{ 'common.continueLabel' | translate }}</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <h2>{{ 'myLearning.myPayments' | translate }}</h2>
+      @if (payments().length === 0) {
+        <app-empty-state icon="payment" [message]="'myLearning.emptyPayments' | translate" />
+      } @else {
+        <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr><th>{{ 'common.id' | translate }}</th><th>{{ 'myLearning.courseIdCol' | translate }}</th><th>{{ 'myLearning.amountCol' | translate }}</th><th>{{ 'common.status' | translate }}</th><th>{{ 'common.date' | translate }}</th></tr>
+          </thead>
+          <tbody>
+            @for (payment of payments(); track payment.id) {
+              <tr>
+                <td>{{ payment.id }}</td>
+                <td>{{ payment.courseId }}</td>
+                <td>{{ payment.amount | currency }}</td>
+                <td><span class="badge ok">{{ payment.status | paymentStatus }}</span></td>
+                <td>{{ payment.createdAt | date:'short' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>

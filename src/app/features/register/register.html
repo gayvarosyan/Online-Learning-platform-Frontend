@@ -1,0 +1,46 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <app-logo /> {{ 'nav.brand' | translate }}
+    </div>
+    <h1>{{ 'auth.register.title' | translate }}</h1>
+    <p class="muted">{{ 'auth.register.subtitle' | translate }}</p>
+
+    <form (ngSubmit)="submit()" #f="ngForm" class="form">
+      <label>
+        {{ 'common.username' | translate }}
+        <input name="username" [(ngModel)]="form.username" required minlength="3" autocomplete="username" />
+      </label>
+      <label>
+        {{ 'common.email' | translate }}
+        <input name="email" type="email" [(ngModel)]="form.email" required email />
+      </label>
+      <label>
+        {{ 'common.fullName' | translate }}
+        <input name="fullName" [(ngModel)]="form.fullName" required />
+      </label>
+      <label>
+        {{ 'common.password' | translate }}
+        <input name="password" type="password" [(ngModel)]="form.password" required minlength="6"
+               autocomplete="new-password" />
+      </label>
+      <label>
+        {{ 'common.role' | translate }}
+        <select name="role" [(ngModel)]="form.role" required>
+          @for (role of roles; track role) {
+            <option [value]="role">{{ role }}</option>
+          }
+        </select>
+      </label>
+      <button type="submit" [disabled]="f.invalid || submitting()">
+        {{ submitting() ? ('auth.register.submitBusy' | translate) : ('auth.register.submitIdle' | translate) }}
+      </button>
+    </form>
+
+    @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+    <p class="auth-foot muted">
+      {{ 'auth.register.haveAccount' | translate }} <a routerLink="/login">{{ 'common.signIn' | translate }}</a>.
+    </p>
+  </div>
+</section>

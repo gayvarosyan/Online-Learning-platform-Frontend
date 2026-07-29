@@ -1,0 +1,109 @@
+<section class="page">
+  <a class="back-link" routerLink="/catalog">{{ 'courseDetail.backToCatalog' | translate }}</a>
+
+  @if (loading()) {
+    <div class="card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+  } @else if (error()) {
+    <p class="alert error">{{ error() }}</p>
+  } @else if (course(); as course) {
+    <header class="page-head detail-head">
+      <div>
+        <span class="badge">{{ course.category || ('catalog.generalCategory' | translate) }}</span>
+        <h1>{{ course.title }}</h1>
+        <p class="muted">{{ course.code }} · {{ 'courseDetail.byWord' | translate }} {{ course.instructorName }} · {{ course.price | currency }}</p>
+      </div>
+      @if (isEnrolled()) {
+        <span class="badge ok">{{ 'catalog.enrolledBadge' | translate }}</span>
+      } @else if (isStudent()) {
+        <button (click)="enroll()" [disabled]="enrolling()">{{ enrolling() ? ('catalog.enrollBusy' | translate) : ('catalog.enrollIdle' | translate) }}</button>
+      }
+    </header>
+
+    <div class="card">
+      <p>{{ course.description || ('catalog.noDescription' | translate) }}</p>
+    </div>
+
+    @if (isEnrolled()) {
+      <div class="card">
+        <div class="progress-head">
+          <h2>{{ 'courseDetail.yourProgress' | translate }}</h2>
+          <span class="muted">{{ 'courseDetail.lessonsCount' | translate:{ completed: completed().size, total: lessons().length, percent: percent() } }}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" [style.width.%]="percent()"></div></div>
+      </div>
+    }
+
+    <div class="card">
+      <h2>{{ 'courseDetail.lessonsTitle' | translate }}</h2>
+      @if (lessons().length === 0) {
+        <app-empty-state icon="learning" [message]="'courseDetail.emptyLessons' | translate" />
+      } @else {
+        <ol class="lesson-list">
+          @for (lesson of lessons(); track lesson.id) {
+            <li class="lesson" [class.done]="completed().has(lesson.id)">
+              <div class="lesson-main">
+                <span class="lesson-title">{{ lesson.title }}</span>
+                <span class="muted lesson-meta">{{ 'courseDetail.durationMinutes' | translate:{ count: lesson.durationMinutes } }}</span>
+                @if (lesson.content) { <p class="lesson-content">{{ lesson.content }}</p> }
+                <a class="ghost btn-link assistant-explain-link"
+                   [routerLink]="['/assistant']"
+                   [queryParams]="{ explainCourseId: courseId, explainLessonId: lesson.id }">
+                  <app-icon name="chat" /> {{ 'courseDetail.explainLesson' | translate }}
+                </a>
+
+                <div class="lesson-materials">
+                  @if (materialsFor(lesson.id).length > 0) {
+                    <ul class="material-list">
+                      @for (material of materialsFor(lesson.id); track material.id) {
+                        <li class="material-item">
+                          @if (material.downloadUrl) {
+                            <a [href]="material.downloadUrl" target="_blank" rel="noopener" class="material-link">
+                              <app-icon name="document-file" /> {{ material.fileName }}
+                            </a>
+                          } @else {
+                            <span class="material-link"><app-icon name="document-file" /> {{ material.fileName }}</span>
+                          }
+                          @if (material.contentType === 'application/pdf') {
+                            <a class="ghost btn-link assistant-summarize-link"
+                               [routerLink]="['/assistant']"
+                               [queryParams]="{ summarizeLessonId: lesson.id, summarizeMaterialId: material.id }">
+                              {{ 'courseDetail.summarize' | translate }}
+                            </a>
+                          }
+                          @if (canManageMaterials()) {
+                            <button type="button" class="icon-btn" (click)="deleteMaterial(material)" [attr.aria-label]="'courseDetail.deleteMaterial' | translate">
+                              <app-icon name="trash" />
+                            </button>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  }
+                  @if (canManageMaterials()) {
+                    <button type="button" class="ghost material-upload-btn" (click)="triggerUpload(lesson.id)"
+                            [disabled]="uploadingLessonId() === lesson.id">
+                      <app-icon name="upload" />
+                      {{ uploadingLessonId() === lesson.id ? ('common.uploading' | translate) : ('courseDetail.addMaterialIdle' | translate) }}
+                    </button>
+                  }
+                </div>
+              </div>
+              @if (isEnrolled()) {
+                <button class="ghost"
+                        [class.done-btn]="completed().has(lesson.id)"
+                        (click)="toggle(lesson)"
+                        [disabled]="busyLessonId() === lesson.id">
+                  {{ completed().has(lesson.id) ? ('courseDetail.completedBtn' | translate) : ('courseDetail.markComplete' | translate) }}
+                </button>
+              }
+            </li>
+          }
+        </ol>
+        <input #materialFileInput type="file" hidden (change)="onMaterialFileSelected($event)" />
+      }
+      @if (!isEnrolled() && isStudent()) {
+        <p class="muted">{{ 'courseDetail.enrollToTrack' | translate }}</p>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,65 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'catalog.title' | translate }}</h1>
+    <p>{{ 'catalog.subtitle' | translate }}</p>
+  </header>
+
+  <form class="filters" (ngSubmit)="applyFilters()">
+    <input name="search" [(ngModel)]="search" [placeholder]="'catalog.searchPlaceholder' | translate" />
+    <select name="category" [(ngModel)]="category" (ngModelChange)="applyFilters()">
+      <option value="">{{ 'catalog.allCategories' | translate }}</option>
+      @for (cat of categories(); track cat) {
+        <option [value]="cat">{{ cat }}</option>
+      }
+    </select>
+    <button type="submit">{{ 'common.search' | translate }}</button>
+  </form>
+
+  @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+  @if (loading()) {
+    <div class="catalog">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="course-card skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+      }
+    </div>
+  } @else if (courses().length === 0) {
+    <app-empty-state icon="catalog" [message]="'catalog.emptyMessage' | translate" />
+  } @else {
+    <p class="muted result-count">{{ 'catalog.resultCount' | translate:{ count: totalElements() } }}</p>
+    <div class="catalog">
+      @for (course of courses(); track course.id) {
+        <article class="course-card">
+          <div class="course-top">
+            <span class="badge">{{ course.category || ('catalog.generalCategory' | translate) }}</span>
+            @if (enrolledCourseIds().has(course.id)) {
+              <span class="badge ok">{{ 'catalog.enrolledBadge' | translate }}</span>
+            }
+          </div>
+          <h3><a [routerLink]="['/course', course.id]">{{ course.title }}</a></h3>
+          <p class="course-desc">{{ course.description || ('catalog.noDescription' | translate) }}</p>
+          <p class="course-meta">{{ 'catalog.byInstructor' | translate:{ name: course.instructorName } }}</p>
+          <div class="course-foot">
+            <span class="price">{{ course.price | currency }}</span>
+            <div class="course-actions">
+              <a class="ghost btn-link" [routerLink]="['/course', course.id]">{{ 'common.view' | translate }}</a>
+              @if (isStudent() && !enrolledCourseIds().has(course.id)) {
+                <button (click)="enroll(course)" [disabled]="enrollingId() === course.id">
+                  {{ enrollingId() === course.id ? ('catalog.enrollBusy' | translate) : ('catalog.enrollIdle' | translate) }}
+                </button>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="pager">
+        <button class="ghost" (click)="prev()" [disabled]="page() === 0">{{ 'common.previous' | translate }}</button>
+        <span class="muted">{{ 'common.page' | translate:{ page: page() + 1, total: totalPages() } }}</span>
+        <button class="ghost" (click)="next()" [disabled]="page() + 1 >= totalPages()">{{ 'common.next' | translate }}</button>
+      </div>
+    }
+  }
+</section>

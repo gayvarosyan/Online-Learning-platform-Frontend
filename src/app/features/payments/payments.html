@@ -1,0 +1,78 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'adminPayments.title' | translate }}</h1>
+    @if (isAdmin()) {
+      <p>{{ 'adminPayments.adminSubtitle' | translate }}</p>
+    } @else {
+      <p>{{ 'adminPayments.userSubtitle' | translate }}</p>
+    }
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>{{ 'adminPayments.makePaymentTitle' | translate }}</h2>
+      <form (ngSubmit)="pay()" class="form">
+        @if (isAdmin()) {
+          <label>
+            {{ 'adminPayments.userLabel' | translate }}
+            <select name="user" [(ngModel)]="selectedUserId" (ngModelChange)="loadPayments()" required>
+              <option [ngValue]="null" disabled>{{ 'adminPayments.selectUserPlaceholder' | translate }}</option>
+              @for (user of users(); track user.id) {
+                <option [ngValue]="user.id">{{ user.fullName }} ({{ user.username }})</option>
+              }
+            </select>
+          </label>
+        }
+        <label>
+          {{ 'adminPayments.courseLabel' | translate }}
+          <select name="course" [(ngModel)]="selectedCourseId" (ngModelChange)="onCourseChange()" required>
+            <option [ngValue]="null" disabled>{{ 'adminPayments.selectCoursePlaceholder' | translate }}</option>
+            @for (course of courses(); track course.id) {
+              <option [ngValue]="course.id">{{ course.title }} ({{ course.code }})</option>
+            }
+          </select>
+        </label>
+        <label>
+          {{ 'adminPayments.amountLabel' | translate }}
+          <input name="amount" type="number" min="0.01" step="0.01" [(ngModel)]="amount" required />
+        </label>
+        <button type="submit" [disabled]="selectedUserId == null || selectedCourseId == null || amount <= 0 || saving()">
+          {{ saving() ? ('adminPayments.processing' | translate) : ('adminPayments.payBtn' | translate) }}
+        </button>
+      </form>
+
+      @if (success()) { <p class="alert success">{{ success() }}</p> }
+      @if (error()) { <p class="alert error">{{ error() }}</p> }
+    </div>
+
+    <div class="card">
+      <h2>{{ isAdmin() ? ('adminPayments.adminPaymentsTitle' | translate) : ('adminPayments.myPaymentsTitle' | translate) }}</h2>
+      @if (loadingPayments()) {
+        <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+      } @else if (isAdmin() && selectedUserId == null) {
+        <app-empty-state icon="users" [message]="'adminPayments.selectUserPrompt' | translate" />
+      } @else if (payments().length === 0) {
+        <app-empty-state icon="payment" [message]="'adminPayments.emptyMessage' | translate" />
+      } @else {
+        <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr><th>{{ 'common.id' | translate }}</th><th>{{ 'adminPayments.courseIdCol' | translate }}</th><th>{{ 'adminPayments.amountCol' | translate }}</th><th>{{ 'adminPayments.statusCol' | translate }}</th><th>{{ 'adminPayments.dateCol' | translate }}</th></tr>
+          </thead>
+          <tbody>
+            @for (payment of payments(); track payment.id) {
+              <tr>
+                <td>{{ payment.id }}</td>
+                <td>{{ payment.courseId }}</td>
+                <td>{{ payment.amount | currency }}</td>
+                <td><span class="badge ok">{{ payment.status | paymentStatus }}</span></td>
+                <td>{{ payment.createdAt | date:'short' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>

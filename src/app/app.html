@@ -1,0 +1,97 @@
+<div class="toast-stack">
+  @for (toast of toasts(); track toast.id) {
+    <div class="toast" [class.success]="toast.type === 'success'" [class.error]="toast.type === 'error'">
+      <span>{{ toast.text }}</span>
+      <button class="toast-close" (click)="dismissToast(toast.id)" aria-label="Dismiss">×</button>
+    </div>
+  }
+</div>
+
+<div class="message-popup-stack">
+  @for (popup of popups(); track popup.id) {
+    <div class="message-popup animate-message-popup" (click)="openPopup(popup)">
+      <app-avatar [url]="popup.avatarUrl" [initials]="initialsFor(popup.senderName)" size="lg" />
+      <div class="message-popup-body">
+        <span class="message-popup-name">{{ popup.senderName }}</span>
+        <span class="message-popup-preview">{{ popup.preview }}</span>
+      </div>
+      <button type="button" class="icon-btn message-popup-close" (click)="dismissPopup(popup.id); $event.stopPropagation()" [attr.aria-label]="'common.close' | translate">
+        ×
+      </button>
+    </div>
+  }
+</div>
+
+@if (isLoggedIn()) {
+  <div class="shell" [class.sidebar-open]="sidebarOpen()">
+    <aside class="sidebar">
+      <div class="brand">
+        <app-logo />
+        <span>{{ 'nav.brand' | translate }}</span>
+      </div>
+
+      <nav>
+        <span class="nav-group">{{ 'nav.learnGroup' | translate }}</span>
+        @for (link of learnLinks(); track link.path) {
+          <a [routerLink]="link.path" routerLinkActive="active">
+            <app-icon [name]="link.icon" />
+            <span>{{ link.label | translate }}</span>
+          </a>
+        }
+
+        @if (teachLinks().length) {
+          <span class="nav-group">{{ 'nav.teachGroup' | translate }}</span>
+          @for (link of teachLinks(); track link.path) {
+            <a [routerLink]="link.path" routerLinkActive="active">
+              <app-icon [name]="link.icon" />
+              <span>{{ link.label | translate }}</span>
+            </a>
+          }
+        }
+
+        @if (adminLinks().length) {
+          <span class="nav-group">{{ 'nav.adminGroup' | translate }}</span>
+          @for (link of adminLinks(); track link.path) {
+            <a [routerLink]="link.path" routerLinkActive="active">
+              <app-icon [name]="link.icon" />
+              <span>{{ link.label | translate }}</span>
+            </a>
+          }
+        }
+      </nav>
+    </aside>
+
+    <div class="sidebar-scrim" (click)="sidebarOpen.set(false)"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-toggle" (click)="sidebarOpen.set(!sidebarOpen())" aria-label="Menu">
+            <app-icon name="menu" />
+          </button>
+          <h1 class="page-title">{{ pageTitle() }}</h1>
+        </div>
+        <div class="topbar-right">
+          <app-language-switcher />
+          <button class="icon-btn" (click)="toggleTheme()" [attr.aria-label]="'topbar.toggleTheme' | translate">
+            <app-icon [name]="themeToggleIcon()" />
+          </button>
+          <app-notification-bell />
+          <app-user-menu />
+        </div>
+      </header>
+
+      <main class="content">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+} @else {
+  <main class="content-full">
+    <app-language-switcher />
+    <button class="icon-btn theme-floating" (click)="toggleTheme()" [attr.aria-label]="'topbar.toggleTheme' | translate">
+      <app-icon [name]="themeToggleIcon()" />
+    </button>
+    <router-outlet />
+  </main>
+}

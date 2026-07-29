@@ -1,0 +1,32 @@
+@if (user(); as profile) {
+  <div class="user-menu">
+    <button class="user-trigger" [class.active]="open()" (click)="toggle()">
+      <app-avatar [url]="profile.profilePictureUrl" [initials]="initials()" />
+      <span class="user-trigger-text">
+        <span class="user-name">{{ profile.fullName }}</span>
+        <span class="user-role">{{ profile.role | roleLabel }}</span>
+      </span>
+      <span class="user-chevron" [class.flip]="open()"><app-icon name="chevron" /></span>
+    </button>
+
+    @if (open()) {
+      <div class="popover popover-right user-popover">
+        <div class="user-card">
+          <app-avatar [url]="profile.profilePictureUrl" [initials]="initials()" size="lg" />
+          <div class="user-card-info">
+            <p class="user-card-name">{{ profile.fullName }}</p>
+            <p class="user-card-email">{{ profile.email }}</p>
+            <span class="badge">{{ profile.role | roleLabel }}</span>
+          </div>
+        </div>
+        <div class="popover-sep"></div>
+        <a class="menu-item" routerLink="/profile" (click)="close()">
+          <app-icon name="user" /> {{ 'userMenu.myProfile' | translate }}
+        </a>
+        <button class="menu-item danger" (click)="signOut()">
+          <app-icon name="logout" /> {{ 'userMenu.signOut' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+}

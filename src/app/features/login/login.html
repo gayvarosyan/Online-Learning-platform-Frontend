@@ -1,0 +1,41 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <app-logo /> {{ 'nav.brand' | translate }}
+    </div>
+    <h1>{{ 'auth.login.title' | translate }}</h1>
+    <p class="muted">{{ 'auth.login.subtitle' | translate }}</p>
+
+    @if (notice()) { <p class="alert success">{{ notice() }}</p> }
+
+    <form (ngSubmit)="submit()" #f="ngForm" class="form">
+      <label>
+        {{ 'common.username' | translate }}
+        <input name="username" [(ngModel)]="form.username" required autocomplete="username" />
+      </label>
+      <label>
+        {{ 'common.password' | translate }}
+        <div class="password-field">
+          <input name="password" [type]="showPassword() ? 'text' : 'password'" [(ngModel)]="form.password" required autocomplete="current-password" />
+          <button type="button" class="icon-btn password-toggle" (click)="showPassword.set(!showPassword())"
+                  [attr.aria-label]="(showPassword() ? 'common.hidePassword' : 'common.showPassword') | translate">
+            <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" />
+          </button>
+        </div>
+      </label>
+      <button type="submit" [disabled]="f.invalid || submitting()">
+        {{ submitting() ? ('auth.login.submitBusy' | translate) : ('common.signIn' | translate) }}
+      </button>
+    </form>
+
+    <p class="auth-foot muted">
+      <a routerLink="/forgot-password">{{ 'auth.login.forgotPassword' | translate }}</a>
+    </p>
+
+    @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+    <p class="auth-foot muted">
+      {{ 'auth.login.noAccount' | translate }} <a routerLink="/register">{{ 'auth.login.createOne' | translate }}</a>.
+    </p>
+  </div>
+</section>

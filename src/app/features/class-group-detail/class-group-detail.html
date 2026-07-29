@@ -1,0 +1,118 @@
+<section class="page">
+  @if (group(); as g) {
+    <header class="page-head">
+      <p class="muted"><a class="btn-link" routerLink="/class-groups">{{ 'classGroups.backToList' | translate }}</a></p>
+      <h1>{{ g.name }}</h1>
+      <p>{{ g.courseTitle }} @if (g.description) { — {{ g.description }} }</p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>{{ 'classGroups.rosterTitle' | translate }}</h2>
+        </div>
+
+        <form (ngSubmit)="searchStudents()" class="filters">
+          <input name="search" [(ngModel)]="search" [placeholder]="'classGroups.invitePlaceholder' | translate" />
+          <button type="submit" [disabled]="searching()">{{ 'common.search' | translate }}</button>
+        </form>
+
+        @if (searchResults().length > 0) {
+          <ul class="invite-results">
+            @for (user of searchResults(); track user.id) {
+              <li class="invite-result-row">
+                <app-avatar [url]="user.profilePictureUrl" [initials]="initialsFor(user)" />
+                <span class="invite-result-name">{{ user.fullName }}</span>
+                <button type="button" class="ghost" (click)="invite(user)">{{ 'classGroups.inviteBtn' | translate }}</button>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (members().length === 0) {
+          <app-empty-state icon="students" [message]="'classGroups.emptyRoster' | translate" />
+        } @else {
+          <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ 'common.name' | translate }}</th>
+                <th>{{ 'classGroups.statusCol' | translate }}</th>
+                <th>{{ 'classGroups.invitedCol' | translate }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (member of members(); track member.userId) {
+                <tr>
+                  <td>
+                    <app-avatar [url]="userFor(member.userId)?.profilePictureUrl" [initials]="initialsFor(userFor(member.userId))" />
+                    {{ userFor(member.userId)?.fullName || member.userId }}
+                  </td>
+                  <td>
+                    @if (member.status === 'ACTIVE') { <span class="badge ok">{{ 'classGroups.statusActive' | translate }}</span> }
+                    @else if (member.status === 'INVITED') { <span class="badge">{{ 'classGroups.statusInvited' | translate }}</span> }
+                    @else { <span class="badge muted-badge">{{ 'classGroups.statusDeclined' | translate }}</span> }
+                  </td>
+                  <td>{{ member.invitedAt | date:'short' }}</td>
+                  <td><button type="button" class="ghost" (click)="removeMember(member)">{{ 'common.delete' | translate }}</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          </div>
+        }
+      </div>
+
+      <div class="card">
+        <h2>{{ 'classGroups.lessonsTitle' | translate }}</h2>
+        <form (ngSubmit)="addLesson()" #lf="ngForm" class="form">
+          <label>
+            {{ 'classGroups.lessonTitleLabel' | translate }}
+            <input name="title" [(ngModel)]="lessonForm.title" required />
+          </label>
+          <label>
+            {{ 'classGroups.lessonContentLabel' | translate }}
+            <textarea name="content" [(ngModel)]="lessonForm.content" rows="3"></textarea>
+          </label>
+          <label>
+            {{ 'classGroups.lessonOrderLabel' | translate }}
+            <input name="orderIndex" type="number" min="0" [(ngModel)]="lessonForm.orderIndex" />
+          </label>
+          <label>
+            {{ 'classGroups.lessonDurationLabel' | translate }}
+            <input name="durationMinutes" type="number" min="0" [(ngModel)]="lessonForm.durationMinutes" />
+          </label>
+          <button type="submit" [disabled]="lf.invalid || savingLesson()">
+            {{ savingLesson() ? ('common.saving' | translate) : ('classGroups.addLessonBtn' | translate) }}
+          </button>
+        </form>
+
+        @if (lessons().length === 0) {
+          <app-empty-state icon="learning" [message]="'classGroups.emptyLessons' | translate" />
+        } @else {
+          <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ 'classGroups.lessonTitleCol' | translate }}</th>
+                <th>{{ 'classGroups.lessonDurationCol' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lesson of lessons(); track lesson.id) {
+                <tr>
+                  <td>{{ lesson.title }}</td>
+                  <td>{{ lesson.durationMinutes }} {{ 'classGroups.minutesSuffix' | translate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (loading()) {
+    <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
+  }
+</section>

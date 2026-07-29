@@ -1,0 +1,117 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'adminCourses.title' | translate }}</h1>
+    <p>{{ 'adminCourses.subtitle' | translate }}</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>{{ 'adminCourses.createTitle' | translate }}</h2>
+      <form (ngSubmit)="create()" #f="ngForm" class="form">
+        <label>
+          {{ 'adminCourses.codeLabel' | translate }}
+          <input name="code" [(ngModel)]="form.code" required maxlength="20" placeholder="JAVA-101" />
+        </label>
+        <label>
+          {{ 'adminCourses.titleLabel' | translate }}
+          <input name="title" [(ngModel)]="form.title" required />
+        </label>
+        <label>
+          {{ 'adminCourses.descriptionLabel' | translate }}
+          <textarea name="description" [(ngModel)]="form.description" rows="3"></textarea>
+        </label>
+        <label>
+          {{ 'adminCourses.instructorLabel' | translate }}
+          <div class="combobox">
+            <input
+              name="instructorName"
+              [(ngModel)]="form.instructorName"
+              (focus)="openInstructorDropdown()"
+              (input)="searchInstructors()"
+              (blur)="closeInstructorDropdown()"
+              (keydown.escape)="closeInstructorDropdown()"
+              autocomplete="off"
+              required />
+            @if (instructorDropdownOpen()) {
+              <ul class="combobox-dropdown" (mousedown)="$event.preventDefault()">
+                @if (searchingInstructors()) {
+                  <li class="combobox-empty">{{ 'common.loading' | translate }}</li>
+                } @else if (instructorResults().length === 0) {
+                  <li class="combobox-empty">{{ 'classGroups.noResults' | translate }}</li>
+                } @else {
+                  @for (user of instructorResults(); track user.id) {
+                    <li class="combobox-option" (click)="selectInstructor(user)">
+                      <app-avatar [url]="user.profilePictureUrl" [initials]="initialsFor(user)" />
+                      <span class="invite-result-name">{{ user.fullName }}</span>
+                      <span class="combobox-option-meta">&#64;{{ user.username }}</span>
+                    </li>
+                  }
+                }
+              </ul>
+            }
+          </div>
+        </label>
+        <label>
+          {{ 'adminCourses.categoryLabel' | translate }}
+          <input name="category" [(ngModel)]="form.category" placeholder="e.g. Programming" />
+        </label>
+        <label>
+          {{ 'adminCourses.priceLabel' | translate }}
+          <input name="price" type="number" min="0" step="0.01" [(ngModel)]="form.price" required />
+        </label>
+        <label class="checkbox">
+          <input name="published" type="checkbox" [(ngModel)]="form.published" />
+          {{ 'adminCourses.publishedLabel' | translate }}
+        </label>
+        <button type="submit" [disabled]="f.invalid || saving()">
+          {{ saving() ? ('common.saving' | translate) : ('adminCourses.createBtn' | translate) }}
+        </button>
+      </form>
+
+      @if (success()) { <p class="alert success">{{ success() }}</p> }
+      @if (error()) { <p class="alert error">{{ error() }}</p> }
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>{{ 'adminCourses.catalogTitle' | translate }}</h2>
+        <button class="ghost" (click)="load()" [disabled]="loading()">{{ 'common.refresh' | translate }}</button>
+      </div>
+
+      @if (loading()) {
+        <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+      } @else if (courses().length === 0) {
+        <app-empty-state icon="courses" [message]="'adminCourses.emptyMessage' | translate" />
+      } @else {
+        <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr><th>{{ 'common.id' | translate }}</th><th>{{ 'adminCourses.codeCol' | translate }}</th><th>{{ 'adminCourses.titleCol' | translate }}</th><th>{{ 'adminCourses.instructorCol' | translate }}</th><th>{{ 'adminCourses.priceCol' | translate }}</th><th>{{ 'adminCourses.statusCol' | translate }}</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (course of courses(); track course.id) {
+              <tr>
+                <td>{{ course.id }}</td>
+                <td><span class="badge">{{ course.code }}</span></td>
+                <td>{{ course.title }}</td>
+                <td>{{ course.instructorName }}</td>
+                <td>{{ course.price | currency }}</td>
+                <td>
+                  @if (course.published) {
+                    <span class="badge ok">{{ 'adminCourses.publishedBadge' | translate }}</span>
+                  } @else {
+                    <span class="badge muted-badge">{{ 'adminCourses.draftBadge' | translate }}</span>
+                  }
+                </td>
+                <td class="row-actions">
+                  <button type="button" class="ghost" [disabled]="deletingId() === course.id" (click)="deleteCourse(course)">{{ 'common.delete' | translate }}</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,15 @@
+<div class="lang-switcher">
+  <button class="icon-btn lang-trigger" [class.active]="open()" (click)="toggle()" aria-label="Change language">
+    <span class="lang-code">{{ lang() | uppercase }}</span>
+  </button>
+
+  @if (open()) {
+    <div class="popover popover-right lang-popover">
+      @for (option of languages; track option.code) {
+        <button type="button" class="menu-item" [class.active]="lang() === option.code" (click)="select(option.code)">
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  }
+</div>

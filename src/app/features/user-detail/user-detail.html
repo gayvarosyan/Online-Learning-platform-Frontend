@@ -1,0 +1,54 @@
+<section class="page">
+  <p class="muted"><button type="button" class="btn-link" (click)="goBack()">{{ 'userDetail.back' | translate }}</button></p>
+
+  @if (loading()) {
+    <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+  } @else if (error()) {
+    <p class="alert error">{{ error() }}</p>
+  } @else if (user(); as profile) {
+    <div class="profile-hero">
+      <div class="profile-avatar-wrap">
+        <app-avatar [url]="profile.profilePictureUrl" [initials]="initials()" size="xl" />
+      </div>
+      <div class="profile-hero-text">
+        <h1>{{ profile.fullName }}</h1>
+        <p class="muted">&#64;{{ profile.username }}</p>
+        <span class="badge">{{ profile.role | roleLabel }}</span>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="card">
+        <h2>{{ 'profile.accountDetails' | translate }}</h2>
+        <dl class="detail-list">
+          <div><dt>{{ 'common.fullName' | translate }}</dt><dd>{{ profile.fullName }}</dd></div>
+          <div><dt>{{ 'common.username' | translate }}</dt><dd>{{ profile.username }}</dd></div>
+          <div><dt>{{ 'common.email' | translate }}</dt><dd>{{ profile.email }}</dd></div>
+          <div><dt>{{ 'common.role' | translate }}</dt><dd><span class="badge">{{ profile.role | roleLabel }}</span></dd></div>
+          <div><dt>{{ 'profile.memberSince' | translate }}</dt><dd>{{ profile.createdAt | date:'mediumDate' }}</dd></div>
+        </dl>
+      </div>
+
+      @if (profile.bio) {
+        <div class="card">
+          <h2>{{ 'profile.bioTitle' | translate }}</h2>
+          <p>{{ profile.bio }}</p>
+        </div>
+      }
+
+      <div class="card">
+        <h2>{{ 'profile.activityTitle' | translate }}</h2>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <span class="profile-stat-value">{{ enrollmentCount() ?? '—' }}</span>
+            <span class="profile-stat-label">{{ 'profile.coursesEnrolled' | translate }}</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-value">{{ paymentCount() ?? '—' }}</span>
+            <span class="profile-stat-label">{{ 'profile.paymentsMade' | translate }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

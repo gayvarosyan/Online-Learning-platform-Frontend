@@ -1,0 +1,70 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'dashboard.title' | translate }}</h1>
+    <p>{{ 'dashboard.subtitle' | translate }}</p>
+  </header>
+
+  @if (offline()) {
+    <p class="alert error">
+      {{ 'dashboard.offlineNotice' | translate }}
+    </p>
+  }
+
+  @if (loading()) {
+    <div class="stats">
+      @for (slot of [0, 1, 2]; track slot) {
+        <div class="stat skeleton-card">
+          <div class="skeleton-line short"></div>
+          <div class="skeleton-line"></div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="stats">
+      <a routerLink="/users" class="stat">
+        <span class="stat-icon"><app-icon name="users" /></span>
+        <span class="stat-value">{{ userCount() ?? '—' }}</span>
+        <span class="stat-label">{{ 'dashboard.usersStat' | translate }}</span>
+      </a>
+      <a routerLink="/courses" class="stat">
+        <span class="stat-icon"><app-icon name="courses" /></span>
+        <span class="stat-value">{{ courseCount() ?? '—' }}</span>
+        <span class="stat-label">{{ 'dashboard.coursesStat' | translate }}</span>
+      </a>
+      <a routerLink="/notifications" class="stat">
+        <span class="stat-icon"><app-icon name="bell" /></span>
+        <span class="stat-value">{{ notificationCount() ?? '—' }}</span>
+        <span class="stat-label">{{ 'dashboard.notificationsStat' | translate }}</span>
+      </a>
+    </div>
+  }
+
+  <div class="card">
+    <h2>{{ 'dashboard.flowTitle' | translate }}</h2>
+    <ol class="flow-steps">
+      <li>
+        <span class="flow-step-num">1</span>
+        <span><a routerLink="/register">{{ 'dashboard.flowStep1' | translate }}</a> {{ 'dashboard.flowStep1Rest' | translate }}</span>
+      </li>
+      <li>
+        <span class="flow-step-num">2</span>
+        <span><a routerLink="/courses">{{ 'dashboard.flowStep2' | translate }}</a> {{ 'dashboard.flowStep2Rest' | translate }}</span>
+      </li>
+      <li>
+        <span class="flow-step-num">3</span>
+        <span><a routerLink="/login">{{ 'dashboard.flowStep3' | translate }}</a> {{ 'dashboard.flowStep3Rest' | translate }}</span>
+      </li>
+      <li>
+        <span class="flow-step-num">4</span>
+        <span><a routerLink="/catalog">{{ 'dashboard.flowStep4' | translate }}</a> {{ 'dashboard.flowStep4Rest' | translate }}</span>
+      </li>
+      <li>
+        <span class="flow-step-num">5</span>
+        <span>
+          <a routerLink="/my-learning">{{ 'dashboard.flowStep5a' | translate }}</a>{{ 'dashboard.flowStep5Mid' | translate }}
+          <a routerLink="/notifications">{{ 'dashboard.flowStep5b' | translate }}</a> {{ 'dashboard.flowStep5Rest' | translate }}
+        </span>
+      </li>
+    </ol>
+  </div>
+</section>

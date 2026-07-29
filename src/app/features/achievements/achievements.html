@@ -1,0 +1,43 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'achievements.title' | translate }}</h1>
+    @if (!loading() && totalCount() > 0) {
+      <p>{{ 'achievements.unlockedProgress' | translate:{ earned: earnedCount(), total: totalCount() } }}</p>
+    } @else {
+      <p>{{ 'achievements.trackMilestones' | translate }}</p>
+    }
+  </header>
+
+  @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+  @if (loading()) {
+    <div class="achievement-grid">
+      @for (slot of skeletonSlots(); track slot) {
+        <div class="achievement-card skeleton-card">
+          <div class="skeleton-line short"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      }
+    </div>
+  } @else if (achievements().length === 0) {
+    <p class="muted">{{ 'achievements.emptyMessage' | translate }}</p>
+  } @else {
+    <div class="achievement-grid">
+      @for (achievement of achievements(); track achievement.type) {
+        <div class="achievement-card" [class.locked]="!achievement.earned">
+          <div class="achievement-icon">
+            <app-icon [name]="achievement.earned ? 'trophy' : 'lock'" />
+          </div>
+          <h3>{{ achievement.title }}</h3>
+          <p class="achievement-desc">{{ achievement.description }}</p>
+          @if (achievement.earned && achievement.earnedAt) {
+            <span class="badge ok">{{ 'achievements.earnedPrefix' | translate }} {{ achievement.earnedAt | date:'mediumDate' }}</span>
+          } @else {
+            <span class="badge">{{ 'achievements.lockedBadge' | translate }}</span>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>

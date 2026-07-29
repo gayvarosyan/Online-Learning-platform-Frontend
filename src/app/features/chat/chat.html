@@ -1,0 +1,133 @@
+<section class="page chat-page">
+  <header class="page-head">
+    <h1>{{ 'chat.title' | translate }}</h1>
+    <p>
+      {{ 'chat.subtitle' | translate }}
+      @if (!connected()) { <span class="badge muted-badge">{{ 'chat.reconnecting' | translate }}</span> }
+    </p>
+  </header>
+
+  @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+  <div class="chat-layout">
+    <aside class="chat-sidebar">
+      @if (conversations().length === 0) {
+        <app-empty-state icon="chat" [message]="'chat.emptyConversations' | translate" />
+      } @else {
+        @for (conversation of conversations(); track conversation.conversationId) {
+          <button type="button" class="chat-conversation-item"
+                  [class.active]="activeConversationId() === conversation.conversationId"
+                  (click)="openConversation(conversation)">
+            <span class="chat-avatar-wrap">
+              <app-avatar [url]="userFor(conversation.otherUserId)?.profilePictureUrl"
+                          [initials]="initialsFor(userFor(conversation.otherUserId))" />
+              @if (presenceFor(conversation.otherUserId)?.status === 'ONLINE') {
+                <span class="presence-dot" [attr.aria-label]="'chat.online' | translate"></span>
+              }
+            </span>
+            <span class="chat-conversation-preview">
+              <span class="chat-conversation-id">{{ userFor(conversation.otherUserId)?.fullName || ('chat.unknownUser' | translate:{ id: conversation.otherUserId }) }}</span>
+              <span class="muted chat-conversation-text">{{ conversation.lastMessagePreview || ('chat.noMessagesPreview' | translate) }}</span>
+            </span>
+            @if (conversation.unreadCount > 0) {
+              <span class="badge chat-unread-badge">{{ conversation.unreadCount }}</span>
+            }
+          </button>
+        }
+      }
+    </aside>
+
+    <div class="chat-thread">
+      @if (!activeConversationId()) {
+        <div class="chat-placeholder">
+          <p class="muted">{{ 'chat.selectConversation' | translate }}</p>
+        </div>
+      } @else {
+        <header class="chat-thread-head">
+          <span class="chat-avatar-wrap">
+            <app-avatar [url]="activeOtherUser()?.profilePictureUrl" [initials]="initialsFor(activeOtherUser())" />
+            @if (presenceFor(activeOtherUserId())?.status === 'ONLINE') {
+              <span class="presence-dot" [attr.aria-label]="'chat.online' | translate"></span>
+            }
+          </span>
+          <div>
+            <p class="chat-thread-name">{{ activeOtherUser()?.fullName || ('chat.unknownUser' | translate:{ id: activeOtherUser()?.id ?? 0 }) }}</p>
+            @if (presenceFor(activeOtherUserId()); as presence) {
+              @if (presence.status === 'ONLINE') {
+                <p class="muted chat-thread-role chat-thread-presence">{{ 'chat.online' | translate }}</p>
+              } @else if (presence.lastSeenAt) {
+                <p class="muted chat-thread-role chat-thread-presence">{{ 'chat.lastSeen' | translate }} {{ presence.lastSeenAt | relativeTime }}</p>
+              } @else {
+                <p class="muted chat-thread-role">{{ activeOtherUser()?.role | roleLabel }}</p>
+              }
+            } @else {
+              <p class="muted chat-thread-role">{{ activeOtherUser()?.role | roleLabel }}</p>
+            }
+          </div>
+        </header>
+
+        <div class="chat-messages">
+          @if (hasMore()) {
+            <button type="button" class="ghost chat-load-older" (click)="loadOlder()" [disabled]="loadingOlder()">
+              {{ loadingOlder() ? ('common.loading' | translate) : ('chat.loadOlder' | translate) }}
+            </button>
+          }
+          @if (loadingMessages()) {
+            <p class="muted">{{ 'chat.loadingMessages' | translate }}</p>
+          } @else if (messages().length === 0) {
+            <p class="muted">{{ 'chat.emptyMessages' | translate }}</p>
+          } @else {
+            @for (message of messages(); track message.messageId) {
+              <div class="chat-message" [class.mine]="message.senderId === me().id">
+                @if (message.deleted) {
+                  <p class="chat-bubble chat-bubble-deleted">{{ 'chat.messageDeleted' | translate }}</p>
+                } @else if (editingMessageId() === message.messageId) {
+                  <div class="chat-edit-form">
+                    <input name="editDraft" [(ngModel)]="editDraft" (keyup.enter)="confirmEdit(message)" (keyup.escape)="cancelEdit()" />
+                    <div class="chat-edit-actions">
+                      <button type="button" (click)="confirmEdit(message)" [disabled]="!editDraft.trim()">{{ 'common.save' | translate }}</button>
+                      <button type="button" class="ghost" (click)="cancelEdit()">{{ 'common.cancel' | translate }}</button>
+                    </div>
+                  </div>
+                } @else {
+                  @if (message.content) { <p class="chat-bubble">{{ message.content }}</p> }
+                  @if (message.attachmentUrl) {
+                    <a class="chat-bubble chat-attachment" [href]="message.attachmentUrl" target="_blank" rel="noopener">
+                      📎 {{ message.attachmentFileName }}
+                    </a>
+                  }
+                  @if (canModify(message)) {
+                    <span class="chat-message-actions">
+                      @if (message.content) {
+                        <button type="button" class="icon-btn chat-message-action" (click)="startEdit(message)" [attr.aria-label]="'common.edit' | translate">
+                          <app-icon name="rename" />
+                        </button>
+                      }
+                      <button type="button" class="icon-btn chat-message-action" (click)="deleteMessage(message)" [attr.aria-label]="'common.delete' | translate">
+                        <app-icon name="trash" />
+                      </button>
+                    </span>
+                  }
+                }
+                <span class="muted chat-message-meta">
+                  {{ message.sentAt | date:'shortTime' }}
+                  @if (message.edited && !message.deleted) { · {{ 'chat.editedLabel' | translate }} }
+                  @if (message.senderId === me().id && message.status === 'READ') { · {{ 'chat.readLabel' | translate }} }
+                </span>
+              </div>
+            }
+          }
+        </div>
+
+        <form class="chat-composer" (ngSubmit)="send()">
+          <button type="button" class="icon-btn" (click)="triggerAttachmentSelect()" [disabled]="uploadingAttachment()" [attr.aria-label]="'chat.attachFileAria' | translate">
+            📎
+          </button>
+          <input #attachmentInput type="file" hidden (change)="onAttachmentSelected($event)" />
+          <input name="draft" [(ngModel)]="draft" [placeholder]="'chat.composerPlaceholder' | translate" [disabled]="sending()" />
+          <button type="submit" [disabled]="!draft.trim() || sending()">{{ 'chat.send' | translate }}</button>
+        </form>
+      }
+    </div>
+  </div>
+</section>

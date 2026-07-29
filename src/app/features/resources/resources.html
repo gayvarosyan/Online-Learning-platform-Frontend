@@ -1,0 +1,116 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'resources.title' | translate }}</h1>
+    <p>{{ 'resources.subtitle' | translate }}</p>
+  </header>
+
+  <nav class="breadcrumbs">
+    @for (crumb of breadcrumbs(); track crumb.id; let last = $last; let i = $index) {
+      @if (!last) {
+        <button type="button" class="breadcrumb-link" (click)="goToBreadcrumb(i)">{{ crumb.id === null ? ('resources.rootBreadcrumb' | translate) : crumb.name }}</button>
+        <span class="breadcrumb-sep">/</span>
+      } @else {
+        <span class="breadcrumb-current">{{ crumb.id === null ? ('resources.rootBreadcrumb' | translate) : crumb.name }}</span>
+      }
+    }
+  </nav>
+
+  <div class="filters">
+    <input name="search" [(ngModel)]="search" [placeholder]="'resources.searchPlaceholder' | translate" (keyup.enter)="applySearch()" />
+    <button type="button" class="ghost" (click)="applySearch()">{{ 'common.search' | translate }}</button>
+    <button type="button" class="ghost" (click)="startCreateFolder()">
+      <app-icon name="folder-plus" /> {{ 'resources.newFolderBtn' | translate }}
+    </button>
+    <button type="button" (click)="triggerFileSelect()" [disabled]="uploading()">
+      <app-icon name="upload" /> {{ uploading() ? ('common.uploading' | translate) : ('resources.uploadBtn' | translate) }}
+    </button>
+    <input #fileInput type="file" hidden (change)="onFileSelected($event)" />
+  </div>
+
+  @if (creatingFolder()) {
+    <div class="card inline-form">
+      <input name="newFolderName" [(ngModel)]="newFolderName" [placeholder]="'resources.newFolderNamePlaceholder' | translate" (keyup.enter)="confirmCreateFolder()" />
+      <button type="button" (click)="confirmCreateFolder()" [disabled]="savingFolder()">{{ 'common.create' | translate }}</button>
+      <button type="button" class="ghost" (click)="cancelCreateFolder()">{{ 'common.cancel' | translate }}</button>
+    </div>
+  }
+
+  @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+  @if (loading()) {
+    <div class="card skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+  } @else if (items().length === 0) {
+    <app-empty-state icon="folder" [message]="'resources.emptyMessage' | translate" />
+  } @else {
+    <p class="muted result-count">{{ 'resources.itemCount' | translate:{ count: totalElements() } }}</p>
+    <div class="table-scroll">
+    <table class="table">
+      <thead>
+        <tr><th>{{ 'common.name' | translate }}</th><th>{{ 'common.type' | translate }}</th><th>{{ 'common.size' | translate }}</th><th>{{ 'common.updated' | translate }}</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (item of items(); track item.id) {
+          <tr>
+            <td>
+              @if (renamingId() === item.id) {
+                <input name="renameDraft" [(ngModel)]="renameDraft" (keyup.enter)="confirmRename(item)" />
+              } @else if (item.itemType === 'FOLDER') {
+                <a class="resource-name-link" (click)="openFolder(item)">
+                  <app-icon [name]="iconFor(item)" /> {{ item.name }}
+                </a>
+              } @else if (isPreviewable(item) && item.downloadUrl) {
+                <a class="resource-name-link" [href]="item.downloadUrl" target="_blank" rel="noopener">
+                  <app-icon [name]="iconFor(item)" /> {{ item.name }}
+                </a>
+              } @else {
+                <span class="resource-name-link">
+                  <app-icon [name]="iconFor(item)" /> {{ item.name }}
+                </span>
+              }
+            </td>
+            <td>
+              @if (item.itemType === 'FOLDER') {
+                <span class="badge">{{ 'resources.folderBadge' | translate }}</span>
+              } @else {
+                <span class="badge muted-badge">{{ item.contentType || ('resources.fileBadge' | translate) }}</span>
+              }
+            </td>
+            <td>{{ formatSize(item.sizeBytes) }}</td>
+            <td>{{ item.updatedAt | date:'mediumDate' }}</td>
+            <td>
+              <div class="resource-actions">
+                @if (item.itemType === 'FILE' && item.downloadUrl) {
+                  <a class="icon-btn" [href]="item.downloadUrl" target="_blank" rel="noopener" [attr.aria-label]="'resources.downloadAria' | translate" download>
+                    <app-icon name="upload" />
+                  </a>
+                }
+                @if (renamingId() === item.id) {
+                  <button type="button" class="icon-btn" (click)="confirmRename(item)" [attr.aria-label]="'resources.saveNameAria' | translate">
+                    <app-icon name="check" />
+                  </button>
+                  <button type="button" class="icon-btn" (click)="cancelRename()" [attr.aria-label]="'resources.cancelRenameAria' | translate">×</button>
+                } @else {
+                  <button type="button" class="icon-btn" (click)="startRename(item)" [attr.aria-label]="'resources.renameAria' | translate">
+                    <app-icon name="rename" />
+                  </button>
+                }
+                <button type="button" class="icon-btn" (click)="deleteItem(item)" [attr.aria-label]="'resources.deleteAria' | translate">
+                  <app-icon name="trash" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="pager">
+        <button class="ghost" (click)="prev()" [disabled]="page() === 0">{{ 'common.previous' | translate }}</button>
+        <span class="muted">{{ 'common.page' | translate:{ page: page() + 1, total: totalPages() } }}</span>
+        <button class="ghost" (click)="next()" [disabled]="page() + 1 >= totalPages()">{{ 'common.next' | translate }}</button>
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,70 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'enrollments.title' | translate }}</h1>
+    <p>{{ 'enrollments.subtitlePre' | translate }} <code>EnrollmentCreatedEvent</code>{{ 'enrollments.subtitlePost' | translate }}</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>{{ 'enrollments.enrollUserTitle' | translate }}</h2>
+      <form (ngSubmit)="enroll()" class="form">
+        <label>
+          {{ 'enrollments.userLabel' | translate }}
+          <select name="user" [(ngModel)]="selectedUserId" (ngModelChange)="loadEnrollments()" required>
+            <option [ngValue]="null" disabled>{{ 'enrollments.selectUserPlaceholder' | translate }}</option>
+            @for (user of users(); track user.id) {
+              <option [ngValue]="user.id">{{ user.fullName }} ({{ user.username }})</option>
+            }
+          </select>
+        </label>
+        <label>
+          {{ 'enrollments.courseLabel' | translate }}
+          <select name="course" [(ngModel)]="selectedCourseId" required>
+            <option [ngValue]="null" disabled>{{ 'enrollments.selectCoursePlaceholder' | translate }}</option>
+            @for (course of courses(); track course.id) {
+              <option [ngValue]="course.id">{{ course.title }} ({{ course.code }})</option>
+            }
+          </select>
+        </label>
+        <button type="submit" [disabled]="selectedUserId == null || selectedCourseId == null || saving()">
+          {{ saving() ? ('enrollments.enrolling' | translate) : ('enrollments.enrollBtn' | translate) }}
+        </button>
+      </form>
+
+      @if (success()) { <p class="alert success">{{ success() }}</p> }
+      @if (error()) { <p class="alert error">{{ error() }}</p> }
+      @if (users().length === 0 || courses().length === 0) {
+        <p class="muted">{{ 'enrollments.tipMessage' | translate }}</p>
+      }
+    </div>
+
+    <div class="card">
+      <h2>{{ 'enrollments.enrollmentsForUserTitle' | translate }}</h2>
+      @if (loadingEnrollments()) {
+        <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+      } @else if (selectedUserId == null) {
+        <app-empty-state icon="users" [message]="'enrollments.selectUserPrompt' | translate" />
+      } @else if (enrollments().length === 0) {
+        <app-empty-state icon="enrollments" [message]="'enrollments.emptyMessage' | translate" />
+      } @else {
+        <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr><th>{{ 'common.id' | translate }}</th><th>{{ 'enrollments.courseCol' | translate }}</th><th>{{ 'enrollments.courseIdCol' | translate }}</th><th>{{ 'enrollments.enrolledCol' | translate }}</th></tr>
+          </thead>
+          <tbody>
+            @for (enrollment of enrollments(); track enrollment.id) {
+              <tr>
+                <td>{{ enrollment.id }}</td>
+                <td>{{ enrollment.courseTitle }}</td>
+                <td>{{ enrollment.courseId }}</td>
+                <td>{{ enrollment.enrolledAt | date:'short' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>

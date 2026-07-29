@@ -1,0 +1,109 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'adminUsers.title' | translate }}</h1>
+    <p>{{ 'adminUsers.subtitle' | translate }}</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>{{ 'adminUsers.createTitle' | translate }}</h2>
+      <form (ngSubmit)="create()" #f="ngForm" class="form">
+        <label>
+          {{ 'common.username' | translate }}
+          <input name="username" [(ngModel)]="form.username" required minlength="3" maxlength="50" />
+        </label>
+        <label>
+          {{ 'common.email' | translate }}
+          <input name="email" type="email" [(ngModel)]="form.email" required />
+        </label>
+        <label>
+          {{ 'common.fullName' | translate }}
+          <input name="fullName" [(ngModel)]="form.fullName" required />
+        </label>
+        <label>
+          {{ 'adminUsers.passwordLabel' | translate }}
+          <input name="password" type="password" [(ngModel)]="form.password" required minlength="6" />
+        </label>
+        <label>
+          {{ 'common.role' | translate }}
+          <select name="role" [(ngModel)]="form.role" required>
+            @for (role of manageableRoles; track role) {
+              <option [value]="role">{{ role | roleLabel }}</option>
+            }
+          </select>
+        </label>
+        <button type="submit" [disabled]="f.invalid || saving()">
+          {{ saving() ? ('common.saving' | translate) : ('adminUsers.createBtn' | translate) }}
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>{{ 'adminUsers.allUsersTitle' | translate }}</h2>
+        <button class="ghost" (click)="load()" [disabled]="loading()">{{ 'common.refresh' | translate }}</button>
+      </div>
+
+      @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+      @if (loading()) {
+        <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+      } @else if (users().length === 0) {
+        <app-empty-state icon="users" [message]="'adminUsers.emptyMessage' | translate" />
+      } @else {
+        <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{{ 'common.id' | translate }}</th>
+              <th>{{ 'common.username' | translate }}</th>
+              <th>{{ 'common.email' | translate }}</th>
+              <th>{{ 'common.fullName' | translate }}</th>
+              <th>{{ 'common.role' | translate }}</th>
+              <th>{{ 'common.created' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              @if (editingId() === user.id) {
+                <tr>
+                  <td>{{ user.id }}</td>
+                  <td><input [(ngModel)]="editDraft.username" name="editUsername{{ user.id }}" required minlength="3" maxlength="50" /></td>
+                  <td><input [(ngModel)]="editDraft.email" name="editEmail{{ user.id }}" type="email" required /></td>
+                  <td><input [(ngModel)]="editDraft.fullName" name="editFullName{{ user.id }}" required /></td>
+                  <td>
+                    <select [(ngModel)]="editDraft.role" name="editRole{{ user.id }}">
+                      @for (role of manageableRoles; track role) {
+                        <option [value]="role">{{ role | roleLabel }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td>{{ user.createdAt | date:'short' }}</td>
+                  <td class="row-actions">
+                    <button class="ghost" (click)="confirmEdit(user)">{{ 'common.save' | translate }}</button>
+                    <button class="ghost" (click)="cancelEdit()">{{ 'common.cancel' | translate }}</button>
+                  </td>
+                </tr>
+              } @else {
+                <tr>
+                  <td>{{ user.id }}</td>
+                  <td><a class="table-link" [routerLink]="['/users', user.id]">{{ user.username }}</a></td>
+                  <td>{{ user.email }}</td>
+                  <td>{{ user.fullName }}</td>
+                  <td><span class="badge">{{ user.role | roleLabel }}</span></td>
+                  <td>{{ user.createdAt | date:'short' }}</td>
+                  <td class="row-actions">
+                    <button class="ghost" (click)="startEdit(user)">{{ 'common.edit' | translate }}</button>
+                    <button class="ghost" (click)="deleteUser(user)">{{ 'common.delete' | translate }}</button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,33 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'announcements.title' | translate }}</h1>
+    <p>{{ 'announcements.subtitle' | translate }}</p>
+  </header>
+
+  <div class="card announcement-card">
+    <form (ngSubmit)="send()" #f="ngForm" class="form">
+      <label>
+        {{ 'announcements.subjectLabel' | translate }}
+        <input name="subject" [(ngModel)]="form.subject" required maxlength="200" />
+      </label>
+      <label>
+        {{ 'announcements.audienceLabel' | translate }}
+        <select name="audience" [(ngModel)]="form.audience">
+          <option value="ALL">{{ 'announcements.audienceAll' | translate }}</option>
+          <option value="STUDENT">{{ 'announcements.audienceStudents' | translate }}</option>
+          <option value="INSTRUCTOR">{{ 'announcements.audienceInstructors' | translate }}</option>
+        </select>
+      </label>
+      <label>
+        {{ 'announcements.messageLabel' | translate }}
+        <textarea name="message" [(ngModel)]="form.message" required maxlength="5000" rows="6"></textarea>
+      </label>
+      <button type="submit" [disabled]="f.invalid || sending()">
+        {{ sending() ? ('announcements.sending' | translate) : ('announcements.sendBtn' | translate) }}
+      </button>
+    </form>
+
+    @if (success()) { <p class="alert success">{{ success() }}</p> }
+    @if (error()) { <p class="alert error">{{ error() }}</p> }
+  </div>
+</section>

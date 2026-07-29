@@ -1,0 +1,34 @@
+<div class="bell">
+  <button class="icon-btn" [class.active]="open()" (click)="toggle()" [attr.aria-label]="'notificationBell.title' | translate">
+    <app-icon name="bell" />
+    @if (unread() > 0) {
+      <span class="bell-badge">{{ unread() > 9 ? '9+' : unread() }}</span>
+    }
+  </button>
+
+  @if (open()) {
+    <div class="popover popover-right">
+      <div class="popover-head">
+        <span>{{ 'notificationBell.title' | translate }}</span>
+        <a routerLink="/notifications" (click)="close()">{{ 'notificationBell.viewAll' | translate }}</a>
+      </div>
+      <div class="popover-body">
+        @if (recent().length === 0) {
+          <p class="popover-empty">{{ 'notificationBell.empty' | translate }}</p>
+        } @else {
+          @for (item of recent(); track item.id) {
+            <div class="notif-item">
+              <span class="notif-ic" [class]="iconFor(item.type)">
+                <app-icon [name]="iconFor(item.type)" />
+              </span>
+              <div class="notif-text">
+                <p>{{ item.message }}</p>
+                <span class="notif-time">{{ item.createdAt | relativeTime }}</span>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

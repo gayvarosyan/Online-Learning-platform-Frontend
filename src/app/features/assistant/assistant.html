@@ -1,0 +1,49 @@
+<section class="page">
+  <header class="page-head">
+    <h1>{{ 'assistant.title' | translate }}</h1>
+    <p>{{ 'assistant.subtitle' | translate }}</p>
+  </header>
+
+  @if (error()) { <p class="alert error">{{ error() }}</p> }
+
+  <div class="card assistant-card">
+    <div class="assistant-toolbar">
+      <button type="button" class="ghost" (click)="getRecommendations()" [disabled]="sending()">
+        {{ 'assistant.getRecommendations' | translate }}
+      </button>
+    </div>
+
+    <div class="assistant-thread">
+      @if (loading()) {
+        <p class="muted">{{ 'assistant.loadingConversation' | translate }}</p>
+      } @else if (messages().length === 0) {
+        <p class="muted">{{ 'assistant.emptyPrompt' | translate }}</p>
+      } @else {
+        @for (message of messages(); track $index) {
+          <div class="assistant-message" [class.assistant-message-user]="message.role === 'USER'">
+            <div class="assistant-bubble">
+              <p>{{ message.content }}</p>
+              <span class="assistant-timestamp">{{ message.createdAt | date:'short' }}</span>
+            </div>
+          </div>
+        }
+      }
+      @if (sending()) {
+        <div class="assistant-message">
+          <div class="assistant-bubble assistant-typing">{{ 'assistant.thinking' | translate }}</div>
+        </div>
+      }
+    </div>
+
+    <form (ngSubmit)="send()" class="assistant-composer">
+      <input
+        name="message"
+        [(ngModel)]="draft"
+        [placeholder]="'assistant.composerPlaceholder' | translate"
+        maxlength="2000"
+        [disabled]="sending()"
+        autocomplete="off" />
+      <button type="submit" [disabled]="sending() || !draft.trim()">{{ 'assistant.send' | translate }}</button>
+    </form>
+  </div>
+</section>
